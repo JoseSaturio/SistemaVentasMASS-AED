@@ -1,0 +1,8 @@
+bin/
+out/
+datos/
+*.class
+.idea/
+*.iml
+nbproject/private/
+.vscode/
