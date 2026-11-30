@@ -54,6 +54,14 @@ public class Producto implements Comparable<Producto>, Serializable {
         return c;
     }
 
+    /** Actualiza nombre, categoria, precio y stock tomando los valores de otro producto. */
+    public void copiarDatosDe(Producto otro) {
+        this.nombre = otro.nombre;
+        this.categoria = otro.categoria;
+        this.precio = otro.precio;
+        this.stock = otro.stock;
+    }
+
     public String toCSV() {
         return codigo + ";" + nombre + ";" + categoria + ";" + precio + ";" + stock + ";" + unidadesVendidas;
     }

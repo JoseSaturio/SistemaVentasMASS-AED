@@ -259,12 +259,18 @@ public class GestorTiendaMASS {
         if (p.getStock() < 0) return "El stock no puede ser negativo.";
 
         Producto anterior = arbolProductos.buscar(p.getCodigo());
-        if (anterior != null) p.setUnidadesVendidas(anterior.getUnidadesVendidas());
-        arbolProductos.insertar(p);
-        String tipo = (anterior == null) ? "REGISTRO_PROD" : "ACTUALIZA_PROD";
-        pilaMovimientos.push(new MovimientoPila(tipo,
-                (anterior == null ? "Nuevo " : "Actualizado ") + p.getCodigo() + " - " + p.getNombre(),
-                p.getCodigo(), p.getStock(), anterior == null ? null : anterior.copiar()));
+        if (anterior == null) {
+            arbolProductos.insertar(p);
+            pilaMovimientos.push(new MovimientoPila("REGISTRO_PROD",
+                    "Nuevo " + p.getCodigo() + " - " + p.getNombre(), p.getCodigo(), p.getStock(), null));
+        } else {
+            // Se actualiza el MISMO objeto del arbol: asi los items que ya estan en el
+            // carrito siguen apuntando al producto correcto y la venta descuenta su stock.
+            Producto respaldo = anterior.copiar();
+            anterior.copiarDatosDe(p);
+            pilaMovimientos.push(new MovimientoPila("ACTUALIZA_PROD",
+                    "Actualizado " + p.getCodigo() + " - " + p.getNombre(), p.getCodigo(), p.getStock(), respaldo));
+        }
         guardarProductos();
         return "OK";
     }
@@ -476,7 +482,15 @@ public class GestorTiendaMASS {
                 arbolProductos.eliminar(mov.getCodigoProducto());
                 guardarProductos();
                 return "Deshecho registro: se retiro " + mov.getCodigoProducto() + " del Arbol AVL.";
-            case "ACTUALIZA_PROD":
+            case "ACTUALIZA_PROD": {
+                Producto actual = arbolProductos.buscar(mov.getCodigoProducto());
+                if (actual != null && mov.getRespaldo() != null) {
+                    actual.copiarDatosDe(mov.getRespaldo());
+                    guardarProductos();
+                    return "Restaurado " + mov.getCodigoProducto() + " a sus datos anteriores.";
+                }
+                break;
+            }
             case "ELIMINACION":
                 if (mov.getRespaldo() != null) {
                     arbolProductos.insertar(mov.getRespaldo().copiar());
