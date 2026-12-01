@@ -43,7 +43,17 @@ java -cp bin principal.Main
 
 En Linux/macOS: `javac -encoding UTF-8 -d bin $(find src -name "*.java") && java -cp bin principal.Main`
 
-También se puede abrir la carpeta en NetBeans o IntelliJ y ejecutar `principal.Main`.
+### En NetBeans
+
+1. **Archivo → Abrir proyecto** y seleccionar la carpeta del repositorio (NetBeans la reconoce como proyecto Maven por el `pom.xml`).
+2. Pulsar **Run (F6)**: se ejecuta `principal.Main`.
+
+### Con Maven
+
+```powershell
+mvn package      # genera target/TiendaMASS.jar
+mvn exec:java    # ejecuta la aplicacion
+```
 
 ## Datos de prueba
 

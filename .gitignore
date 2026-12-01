@@ -6,3 +6,4 @@ datos/
 *.iml
 nbproject/private/
 .vscode/
+target/
